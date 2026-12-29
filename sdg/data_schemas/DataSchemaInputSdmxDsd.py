@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 from sdg.data_schemas import DataSchemaInputBase
+from sdg.helpers.sdmx import single_dsd
 import sdmx
 from urllib.request import urlretrieve
 from frictionless import Schema
@@ -66,4 +67,4 @@ class DataSchemaInputSdmxDsd(DataSchemaInputBase):
             urlretrieve(dsd, 'SDG_DSD.xml')
             dsd = 'SDG_DSD.xml'
         msg = sdmx.read_sdmx(dsd)
-        return msg.structure[0]
+        return single_dsd(msg.structure)

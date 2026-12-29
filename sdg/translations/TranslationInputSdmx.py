@@ -56,11 +56,12 @@ class TranslationInputSdmx(TranslationInputBase):
     def execute(self):
         TranslationInputBase.execute(self)
         dsd = self.parse_xml(self.source)
+        structure, self.codelists = helpers.sdmx.get_xml_dsd(dsd)
 
-        dimension_tags = dsd.findall('.//Dimension')
+        dimension_tags = structure.findall('.//DimensionList/Dimension')
         self.add_translations_for_tags(dimension_tags, dsd)
 
-        attribute_tags = dsd.findall('.//Attribute')
+        attribute_tags = structure.findall('.//AttributeList/Attribute')
         self.add_translations_for_tags(attribute_tags, dsd)
 
 
@@ -92,9 +93,10 @@ class TranslationInputSdmx(TranslationInputBase):
             if codelist_ref is None:
                 # Some attributes don't have codelists.
                 continue
-            codelist_id = codelist_ref.attrib['id']
-            codelist_xpath = ".//Codelist[@id='{}']"
-            codelist = dsd.find(codelist_xpath.format(codelist_id))
+            codelist = self.codelists.get(codelist_ref.get('id'))
+            if codelist is None:
+                # A structure message may omit referenced codelists.
+                continue
             codes = codelist.findall('Code')
             for code in codes:
                 translations = code.findall('Name')

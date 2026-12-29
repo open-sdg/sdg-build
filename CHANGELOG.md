@@ -1,5 +1,9 @@
 # Changes
 
+### 2.5.0-dev
+
+* Limit SDMX input and translation codelists to the referenced DSD and reject messages with multiple DSDs #358
+
 ### 2.4.0
 
 * PxWeb integration (multiple PRs)

@@ -36,11 +36,43 @@ def get_dsd(path=None, request_params=None):
     if path in cache and 'get_dsd' in cache[path]:
         return cache[path]['get_dsd']
     msg = get_sdmx_message(path=path, request_params=request_params)
-    dsd_object = msg.structure[0]
+    dsd_object = single_dsd(msg.structure)
     if path not in cache:
         cache[path] = {}
     cache[path]['get_dsd'] = dsd_object
     return dsd_object
+
+
+def single_dsd(structures):
+    if not structures:
+        raise ValueError('The SDMX message contains no data structure definition.')
+    if len(structures) > 1:
+        raise ValueError('The SDMX message contains multiple data structure definitions. '
+                         'Please supply a single DSD.')
+    return structures[0]
+
+
+def get_xml_dsd(message):
+    """Resolve the DSD's codelist references against a structure message."""
+    structure = message if message.tag == 'DataStructure' else single_dsd(message.findall('.//DataStructure'))
+    # Codelists are siblings of the DSD, and different agencies and versions
+    # can use the same ID. Only include the ones referenced by this DSD.
+    lists = message.findall('.//Codelist')
+    codelists = {}
+    for ref in structure.findall('.//LocalRepresentation/Enumeration/Ref'):
+        list_id = ref.get('id')
+        if not list_id:
+            continue
+        for codelist in lists:
+            if codelist.get('id') != list_id:
+                continue
+            if any(codelist.get(key) != ref.get(key)
+                   for key in ('agencyID', 'version') if key in ref.attrib):
+                continue
+            if list_id in codelists and codelists[list_id] is not codelist:
+                raise ValueError('Ambiguous SDMX codelist ID: ' + list_id)
+            codelists[list_id] = codelist
+    return structure, codelists
 
 
 def parse_xml(path=None, request_params=None):

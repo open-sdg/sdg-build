@@ -29,6 +29,8 @@ inputs:
     source: http://cambodgia-statvm1.eastasia.cloudapp.azure.com/SeptemberDisseminateNSIService/rest/data/KH_NIS,DF_SDG_KH,1.1/all/?startPeriod=2008&endPeriod=2018
     dimension_map:
       UNIT_MEASURE: 'Units'
+    # Supply one data structure definition (DSD) and its referenced codelists.
+    # Other codelists in the same message are ignored.
     dsd: http://cambodgia-statvm1.eastasia.cloudapp.azure.com/SeptemberDisseminateNSIService/rest/dataflow/KH_NIS/DF_SDG_KH/1.1/?references=all
     import_codes: true
     indicator_id_xpath: .//Name

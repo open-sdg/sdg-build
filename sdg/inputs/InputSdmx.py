@@ -80,6 +80,7 @@ class InputSdmx(InputBase):
 
         self.source = source
         self.dsd = self.parse_xml(dsd)
+        self.structure, self.codelists = helpers.sdmx.get_xml_dsd(self.dsd)
         self.drop_dimensions = drop_dimensions
         self.drop_singleton_dimensions = drop_singleton_dimensions
         self.dimension_map = dimension_map
@@ -99,13 +100,15 @@ class InputSdmx(InputBase):
 
     def dimension_id_to_codelist_id(self, dimension_id):
         xpath = ".//DimensionList/Dimension[@id='{}']"
-        dimension = self.dsd.find(xpath.format(dimension_id))
+        dimension = self.structure.find(xpath.format(dimension_id))
         # If not found, maybe it is an Attribute.
         if dimension is None:
             xpath = ".//AttributeList/Attribute[@id='{}']"
-            dimension = self.dsd.find(xpath.format(dimension_id))
+            dimension = self.structure.find(xpath.format(dimension_id))
+        if dimension is None:
+            return None
         ref_element = dimension.find(".//Enumeration/Ref")
-        return ref_element.attrib['id'] if ref_element is not None else None
+        return ref_element.get('id') if ref_element is not None else None
 
 
     def get_codes(self, codelist_id):
@@ -121,8 +124,8 @@ class InputSdmx(InputBase):
         list of Elements
             The XML elements for each Code in the CodeList
         """
-        xpath = ".//Codelist[@id='{}']/Code"
-        return self.dsd.findall(xpath.format(codelist_id))
+        codelist = self.codelists.get(codelist_id)
+        return codelist.findall('Code') if codelist is not None else []
 
 
     def get_code(self, codelist_id, code_id):
@@ -141,8 +144,9 @@ class InputSdmx(InputBase):
         Element
             The XML element for the Code
         """
-        xpath = ".//Codelist[@id='{}']/Code[@id='{}']"
-        return self.dsd.find(xpath.format(codelist_id, code_id))
+        codelist = self.codelists.get(codelist_id)
+        if codelist is not None:
+            return codelist.find("Code[@id='{}']".format(code_id))
 
 
     def get_concept(self, concept_id):

@@ -96,6 +96,10 @@ def my_indicator_alteration(indicator, context):
 my_output.add_indicator_alteration(my_indicator_alteration)
 ```
 
+## YAML metadata keys
+
+Each key in a YAML metadata mapping must be unique. If a field appears twice, the build reports the field name and both locations. Separate language mappings can each contain the same field. An explicit field may also override a default inherited through a YAML merge key (`<<`).
+
 ## Metadata schemas
 
 SDG Build requires a schema for any metadata. Currently the following formats are supported:

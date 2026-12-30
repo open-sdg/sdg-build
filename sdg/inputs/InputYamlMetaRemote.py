@@ -1,5 +1,6 @@
 import pandas as pd
 from sdg.inputs import InputBase
+from sdg.helpers.yaml_metadata import SafeMetadataLoader
 import yaml
 
 class InputYamlMetaRemote(InputBase):
@@ -32,7 +33,7 @@ class InputYamlMetaRemote(InputBase):
     def execute(self, indicator_options):
         for source, indicator_ids in self.indicator_id_map.items():
             file_contents = self.fetch_file(source)
-            meta = yaml.safe_load(file_contents)
+            meta = yaml.load(file_contents, Loader=SafeMetadataLoader)
             if not isinstance(indicator_ids, list):
                 indicator_ids = [indicator_ids]
             for inid in indicator_ids:

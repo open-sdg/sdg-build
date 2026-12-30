@@ -1,5 +1,9 @@
 # Changes
 
+### Unreleased
+
+* Report duplicate YAML metadata keys with the locations of both entries #13
+
 ### 2.4.0
 
 * PxWeb integration (multiple PRs)
